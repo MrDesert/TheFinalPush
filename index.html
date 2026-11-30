@@ -32,7 +32,7 @@
 <div id="joyBase"><div id="joyKnob"></div></div>
 <button id="dashBtn">⚡</button>
 
-<div id="menuScreen" class="screen">
+<div id="menuScreen" class="screen hidden">
   <div class="scrollArea">
     <div class="title">Последний рывок</div>
     <div class="subtitle">ВЫЖИВИ КАК МОЖНО ДОЛЬШЕ</div>
@@ -143,6 +143,16 @@
 </div>
 
 <div id="toast"></div>
+<div id="loadingScreen" class="screen">
+  <div class="scrollArea" style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;">
+    <div class="title">Последний рывок</div>
+    <div class="subtitle">ЗАГРУЗКА...</div>
+    <div style="width:min(60vw,280px);height:10px;background:#1a1a2e;border-radius:5px;overflow:hidden;margin-top:18px;">
+      <div id="loadFill" style="height:100%;width:0%;background:linear-gradient(90deg,#ffd166,#5ce1e6);border-radius:5px;transition:width .2s;"></div>
+    </div>
+    <div id="loadPct" style="color:#4a4a6a;font-size:12px;margin-top:8px;">0%</div>
+  </div>
+</div>
 
 <script>
 (function(){
@@ -180,6 +190,55 @@ function iconHTML(emoji, imgSrc, size) {
   return `<span style="position:relative;width:${size}px;height:${size}px;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle">
   <img src="${imgSrc}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;image-rendering:auto" onerror="this.style.display='none'">
   </span>`;
+}
+
+/* ============ ПРЕЗАГРУЗКА ============ */
+function collectImagePaths() {
+  const list = [];
+  const add = s => { if (s && !list.includes(s)) list.push(s); };
+  // тайлы и декорации всех биомов
+  for (const b of BIOMES) {
+    add('img/tiles/' + b.id + '.png');
+    for (const p of b.props) add('img/props/' + p + '.png');
+  }
+  // герои: аватар, анимации бега/покоя, иконки способностей
+  for (const ch of CHARACTERS) {
+    add('img/chars/' + ch.id + '_avatar.png');
+    add('img/chars/' + ch.id + '_run.png');
+    add('img/chars/' + ch.id + '_idle.png');
+    for (const a of ch.abilities) add(abilityImagePath(ch.id, a.id));
+  }
+  // оружие и враги
+  for (const id in WEAPONS) add('img/weapons/' + id + '.png');
+  for (const id in ENEMY_TYPES) add('img/enemies/' + id + '.png');
+  return list;
+}
+
+function preloadImages(cb) {
+  const list = collectImagePaths();
+  let done = 0;
+  const finishOne = () => {
+    done++;
+    const pct = Math.round(done / list.length * 100);
+    const fill = document.getElementById('loadFill');
+    const pctEl = document.getElementById('loadPct');
+    if (fill) fill.style.width = pct + '%';
+    if (pctEl) pctEl.textContent = pct + '%';
+    if (done >= list.length) {
+      document.getElementById('loadingScreen').classList.add('hidden');
+      document.getElementById('menuScreen').classList.remove('hidden');
+      if (cb) cb();
+    }
+  };
+  if (list.length === 0) { finishOne(); return; }
+  for (const src of list) {
+    if (imgCache[src]) { finishOne(); continue; }
+    const img = new Image();
+    img.onload = () => { imgCache[src] = img; finishOne(); };
+    img.onerror = () => { imgCache[src] = null; finishOne(); };
+    img.src = src;
+    imgCache[src] = undefined;
+  }
 }
 
 /* ============ СОХРАНЕНИЕ ============ */
@@ -2028,7 +2087,9 @@ document.getElementById('abCloseBtn').addEventListener('click', () => {
 loadConfig().then(ok => {
   if (!ok) return;
   updateMenuStats();
-  requestAnimationFrame(ts => { lastTs = ts; requestAnimationFrame(loop); });
+  preloadImages(() => {
+    requestAnimationFrame(ts => { lastTs = ts; requestAnimationFrame(loop); });
+  });
 });
 
 })();
