@@ -190,7 +190,7 @@
   },
   "drops": {
     "coinValueBase": 1, "coinValueDiv": 45, "coinLife": 25,
-    "diamondChance": 0.218, "diamondEliteMult": 4, "diamondBossMult": 12, "diamondLife": 45,
+    "diamondChance": 0.018, "diamondEliteMult": 4, "diamondBossMult": 12, "diamondLife": 45,
     "heartChance": 0.05, "heartHealFraction": 0.14, "heartLife": 35,
     "boss": {"coinCount":20,"coinValueBase":4,"coinValueDiv":30,"coinLife":30,"diamondValue":3,"diamondLife":60,"chestLife":60},
     "chest": {"coinP":0.45,"coinCount":8,"coinValueBase":3,"coinValueDiv":40,"coinLife":30,"healP":0.30,"healFraction":0.30,"diamondP":0.17,"diamondLife":45,"xpFraction":0.6}
