@@ -9,7 +9,7 @@
   "enemies": {
     "slime": {"name":"Слизень","hp":24,"dmg":8,"spd":1.6,"r":0.34,"xp":3,"gold":2,"col":"#5ec25b","ai":"chase"},
     "wasp": {"name":"Оса","hp":12,"dmg":5,"spd":2.7,"r":0.26,"xp":2,"gold":1,"col":"#e0c040","ai":"chase"},
-    "boar": {"name":"Кабан","hp":50,"dmg":12,"spd":2.0,"r":0.44,"xp":6,"gold":2,"col":"#8a6a4a","ai":"charger"},
+    "boar": {"name":"Кабан","hp":40,"dmg":10,"spd":2.0,"r":0.44,"xp":6,"gold":2,"col":"#8a6a4a","ai":"charger"},
     "treant": {"name":"Древень","hp":170,"dmg":20,"spd":1.15,"r":0.7,"xp":15,"gold":5,"col":"#3a6a35","ai":"tank"},
     "scorpion": {"name":"Скорпион","hp":32,"dmg":8,"spd":1.9,"r":0.33,"xp":2,"gold":1,"col":"#c8a040","ai":"chase"},
     "raider": {"name":"Рейдер","hp":50,"dmg":12,"spd":2.1,"r":0.4,"xp":6,"gold":3,"col":"#a06a4a","ai":"chase"},
