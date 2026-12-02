@@ -64,12 +64,10 @@
     <div class="sectionTitle">Герой</div>
     <div class="grid" id="charGrid"></div>
 
-    <button class="btn" id="viewAbilitiesBtn" style="margin-top:12px;font-size:14px;padding:11px 16px;">📋 Все способности героя</button>
-
     <div class="sectionTitle">Скин</div>
     <div class="skinRow" id="skinRow"></div>
 
-    <div class="sectionTitle">Стартовый регион</div>
+    <div class="sectionTitle">Мир</div>
     <div class="biomeRow" id="biomeRow"></div>
 
     <div class="sectionTitle">Стартовый уровень <span style="color:var(--dim);font-size:11px;text-transform:none;">(даёт бонусные способности за монеты)</span></div>
@@ -85,7 +83,10 @@
     <div class="modalTitle">⬆ УРОВЕНЬ ПОВЫШЕН</div>
     <div class="modalSub">Выбери улучшение · <span style="color:var(--gold)">🪙 <span id="luCoins">0</span></span></div>
     <div class="cards" id="upgradeCards"></div>
-    <button class="btn small" id="skipUpgradeBtn" style="margin-top:16px;">Пропустить (сохранить монеты)</button>
+    <div style="display:flex;gap:10px;justify-content:center;margin-top:16px;">
+      <button class="btn small" id="rerollBtn" style="margin:0;">🎲 Обновить · 🪙 <span id="rerollCost">0</span></button>
+      <button class="btn small" id="skipUpgradeBtn" style="margin:0;">Пропустить (сохранить монеты)</button>
+    </div>
   </div>
 </div>
 
@@ -133,13 +134,16 @@
   </div>
 </div>
 
-<div id="abilitiesModal" class="modal hidden">
+<div id="charInfoModal" class="modal hidden">
   <div class="modalBox" style="max-width:560px;">
-    <div class="modalTitle" id="abModalTitle" style="color:var(--accent);">СПОСОБНОСТИ</div>
-    <div class="modalSub">Только для этого героя. Уровни до максимума.</div>
-    <div id="abilitiesList"></div>
+    <div class="modalTitle" id="ciName" style="color:var(--accent);"></div>
+    <div class="modalSub" id="ciDesc"></div>
+    <div id="ciAvatar" style="display:flex;justify-content:center;margin:10px 0;"></div>
+    <div id="ciStats"></div>
+    <div class="sectionTitle">Оружие и способности</div>
+    <div id="ciAbilities"></div>
     <div style="height:8px"></div>
-    <button class="btn" id="abCloseBtn">Закрыть</button>
+    <button class="btn" id="ciCloseBtn">Закрыть</button>
   </div>
 </div>
 
@@ -325,22 +329,22 @@ function getViewBounds() {
 const BIOMES = [
   { id:'field', name:'Зелёные поля', icon:'🌿', f1:'#3c6b3b', f2:'#43743f',
     props:['tree','bush','flower','rock','grass','tree'],
-    enemies:['slime','wasp','boar','treant'] },
+    enemies:['wasp','slime','boar','treant'] },
   { id:'waste', name:'Пустошь', icon:'🏜', f1:'#8a6a44', f2:'#93724b',
     props:['deadtree','rock','cactus','skull','grass','rock'],
     enemies:['scorpion','raider','vulture','sandworm'] },
   { id:'hell', name:'Адские земли', icon:'🔥', f1:'#4a1a1a', f2:'#561e1e',
     props:['lavarock','obsidian','bonepile','deadtree','skull'],
-    enemies:['imp','hellhound','demon','fireelemental'] },
+    enemies:['imp','demon','hellhound','fireelemental'] },
   { id:'ice', name:'Ледяные пустоши', icon:'❄️', f1:'#597a8b', f2:'#628696',
     props:['pine','icecrystal','snowrock','deadtree','pine'],
     enemies:['frostslime','icewolf','yeti','icegolem'] },
   { id:'swamp', name:'Гнилые топи', icon:'🍄', f1:'#38492a', f2:'#405134',
     props:['mushroom','reed','deadtree','rock','mushroom'],
-    enemies:['toad','swamper','mosquito','hydra'] },
+    enemies:['mosquito','toad','swamper','hydra'] },
   { id:'grave', name:'Кладбище', icon:'⚰️', f1:'#2d293a', f2:'#343044',
     props:['tombstone','deadtree','skull','bonepile','tombstone'],
-    enemies:['skeleton','ghost','zombie','necromancer'] }
+    enemies:['ghost','skeleton','zombie','necromancer'] }
 ];
 const BIOME_BY_ID = {}; for (const b of BIOMES) BIOME_BY_ID[b.id] = b;
 
@@ -358,12 +362,13 @@ function skinsFor(ch) {
 
 /* ============ ГЛОБАЛЬНОЕ СОСТОЯНИЕ ============ */
 let state = 'menu';
-let time = 0, kills = 0, runXp = 0, runCoins = 0, runDiamonds = 0;
+let time = 0, kills = 0, runXp = 0, runCoins = 5, runDiamonds = 0;
 let player = null;
 let enemies = [], projectiles = [], pickups = [], particles = [], texts = [], effects = [], turrets = [];
 let spawnTimer = 0, bossTimer = 0, shake = 0;
 let startBiome = BIOMES[0];
 let selectedCharId = 'samurai', selectedBiomeId = 'field', selectedStartLevel = 0;
+let gameMode = 'single'; // 'single' — весь мир из одного биома, 'mixed' — мозаика со случайным стартом
 let chunks = new Map();
 let animTime = 0;
 let levelFx = 0;
@@ -498,11 +503,13 @@ function applyAbilityEffect(p, a, lv) {
 
 /* ============ МИР ============ */
 function biomeAt(wx, wy) {
+  if (gameMode === 'single') return startBiome;
+  // мозаика: шум в 2 раза «мельче» — биомы меньше и чаще сменяются, стартовый ореол сжат
   const d = hyp(wx, wy);
-  const n = vnoise(wx*0.010, wy*0.010, 7)*0.72 + vnoise(wx*0.028, wy*0.028, 21)*0.28;
+  const n = vnoise(wx*0.020, wy*0.020, 7)*0.72 + vnoise(wx*0.055, wy*0.055, 21)*0.28;
   const nb = BIOMES[Math.floor(n*BIOMES.length) % BIOMES.length];
-  if (d < 46) return startBiome;
-  if (d < 58 && ((d-46)/12) > n) return startBiome;
+  if (d < 18) return startBiome;
+  if (d < 26 && ((d-18)/8) > n) return startBiome;
   return nb;
 }
 function genChunk(cx, cy) {
@@ -644,7 +651,12 @@ function createPlayer(charId) {
 /* ============ СТАРТ ============ */
 function startRun(charId, biomeId, startLevelIdx) {
   selectedCharId = charId;
-  startBiome = BIOME_BY_ID[biomeId] || BIOMES[0];
+  if (gameMode === 'mixed') {
+    startBiome = pick(BIOMES);
+    toast('🌀 Мозаика · стартовый регион: ' + startBiome.name);
+  } else {
+    startBiome = BIOME_BY_ID[biomeId] || BIOMES[0];
+  }
   const startLvl = START_LEVELS[startLevelIdx] || START_LEVELS[0];
 
   // списание стоимости стартового уровня
@@ -657,11 +669,11 @@ if (startLvl.cost > 0) {
   persistNow();
 }
 
-  time=0; kills=0; runXp=0; runCoins=0; runDiamonds=0;
+  time=0; kills=0; runXp=0; runCoins=5; runDiamonds=0;
   enemies.length=0; projectiles.length=0; pickups.length=0;
   particles.length=0; texts.length=0; effects.length=0; turrets.length=0;
   chunks.clear(); animTime=0; shake=0; levelFx=0;
-  spawnTimer=0.6; bossTimer=CONFIG.spawner.bossFirst;
+  spawnTimer=0.6; bossTimer=CONFIG.spawner.bossFirst; rerollCount = 0;
 
   player = createPlayer(charId);
 
@@ -1047,7 +1059,7 @@ function killEnemy(e) {
     x:e.x+rand(-0.4,0.4), y:e.y+rand(-0.4,0.4), vx:rand(-2,2), vy:rand(-2,2),
     type:'coin', value:Math.max(D.coinValueBase, Math.round((D.coinValueBase + time/D.coinValueDiv) * (player.coinMult || 1))), life:D.coinLife, taken:false
   });
-  const diaChance = D.diamondChance * (1+player.luck) * (e.elite?D.diamondEliteMult:1) * (e.boss?D.diamondBossMult:1);
+  const diaChance = D.diamondChance * (gameMode==='mixed'?1.5:1) * (1+player.luck) * (e.elite?D.diamondEliteMult:1) * (e.boss?D.diamondBossMult:1);
   if (Math.random() < diaChance) pickups.push({x:e.x,y:e.y,vx:0,vy:0,type:'diamond',value:1,life:D.diamondLife,taken:false});
   if (Math.random() < D.heartChance*(1+player.luck)) pickups.push({
     x:e.x, y:e.y, vx:rand(-1,1), vy:rand(-1,1), type:'heart',
@@ -1087,9 +1099,16 @@ function spawnEnemy(forceBoss) {
   const y = player.y + Math.sin(ang)*dist;
   const biome = biomeAt(x, y);
   const list = biome.enemies;
-  const maxTier = Math.min(list.length-1, Math.floor(time/S.tierSeconds));
+  // окно каждого тира: тир 0 — сразу, тир 1 — с tier2Delay, дальше — каждые tierSeconds
+  const tier2Delay = S.tier2Delay || S.tierSeconds * 2;
+  let maxTier = 0;
+  if (time >= tier2Delay) {
+    maxTier = Math.min(list.length-1, 1 + Math.floor((time - tier2Delay)/S.tierSeconds));
+  } else if (time >= S.tierSeconds) {
+    maxTier = 1;
+  }
   let idx = randInt(0, maxTier);
-  if (Math.random() < S.tierChanceUp && idx < list.length-1) idx++;
+  if (Math.random() < S.tierChanceUp && idx >= 1 && idx < list.length-1) idx++;
   const typeId = list[idx];
   const def = ENEMY_TYPES[typeId];
   if (!def) return;
@@ -1323,20 +1342,12 @@ function weaponUpDesc(id, lv) {
 }
 
 let currentUpgrades = [];
-function showLevelUp() {
-  if (state === 'levelup') return;
-  if (!player || player.pendingLevels <= 0) return;
-
-  currentUpgrades = generateUpgrades();
-
-  // качать нечего — поглощаем уровни, окно не открываем
-  if (currentUpgrades.length === 0) {
-    player.pendingLevels = 0;
-    return;
-  }
-
-  state = 'levelup';
-  joy.active = false; joy.id = null; joyBase.style.display = 'none';
+let rerollCount = 0;
+function rerollCost() {
+  const costMul = Math.pow(CONFIG.upgrades.costGrowth || 1.07, player.level - 1);
+  return Math.round((rerollCount + 1) * CONFIG.upgrades.weaponCostPerLevel * costMul);
+}
+function renderUpgradeCards() {
   const cont = document.getElementById('upgradeCards');
   cont.innerHTML = '';
   document.getElementById('luCoins').textContent = runCoins;
@@ -1356,6 +1367,55 @@ function showLevelUp() {
     else card.addEventListener('click', () => toast('Не хватает монет: нужно 🪙 ' + o.cost));
     cont.appendChild(card);
   }
+
+  const rc = rerollCost();
+  const rb = document.getElementById('rerollBtn');
+  rb.innerHTML = '🎲 Обновить · 🪙 ' + rc;
+  rb.style.opacity = runCoins >= rc ? '1' : '0.5';
+}
+
+function renderUpgradeCards() {
+  const cont = document.getElementById('upgradeCards');
+  cont.innerHTML = '';
+  document.getElementById('luCoins').textContent = runCoins;
+
+  for (const o of currentUpgrades) {
+    const canAfford = runCoins >= o.cost;
+    const card = document.createElement('div');
+    card.className = 'upCard' + (o.kind === 'new' ? ' new' : '') + (canAfford ? '' : ' disabled');
+    card.innerHTML =
+      '<div class="upName">' + o.name + '</div>' +
+      '<div class="upIcon">' + iconHTML(o.icon, o.img, 256) + '</div>' +
+      '<div class="upTag">' + o.tag + '</div>' +
+      '<div class="upDesc">' + o.desc + '</div>' +
+      (o.gain ? '<div class="upGain">+ ' + o.gain + '</div>' : '') +
+      '<div class="upCost' + (canAfford ? '' : ' no') + '">🪙 ' + o.cost + '</div>';
+    if (canAfford) card.addEventListener('click', () => applyUpgrade(o, true));
+    else card.addEventListener('click', () => toast('Не хватает монет: нужно 🪙 ' + o.cost));
+    cont.appendChild(card);
+  }
+
+  const rc = rerollCost();
+  const rb = document.getElementById('rerollBtn');
+  rb.innerHTML = '🎲 Обновить · 🪙 ' + rc;
+  rb.style.opacity = runCoins >= rc ? '1' : '0.5';
+}
+
+function showLevelUp() {
+  if (state === 'levelup') return;
+  if (!player || player.pendingLevels <= 0) return;
+
+  currentUpgrades = generateUpgrades();
+
+  // качать нечего — поглощаем уровни, окно не открываем
+  if (currentUpgrades.length === 0) {
+    player.pendingLevels = 0;
+    return;
+  }
+
+  state = 'levelup';
+  joy.active = false; joy.id = null; joyBase.style.display = 'none';
+  renderUpgradeCards();
   document.getElementById('levelupModal').classList.remove('hidden');
 }
 
@@ -1900,9 +1960,14 @@ function buildCharGrid() {
       '</div>' +
       '<div class="charName">' + ch.name + '</div>' +
       '<div class="charDesc">' + ch.desc + '</div>' +
+      '<div class="charInfoBtn" style="margin-top:8px;font-size:11px;font-weight:800;letter-spacing:1px;color:var(--accent);background:rgba(0,0,0,.35);border-radius:8px;padding:6px 10px;text-align:center;cursor:pointer;">ℹ ПОДРОБНЕЕ</div>' +
       (unlocked
         ? (selectedCharId === ch.id ? '<div class="charBadge sel">✓</div>' : '')
         : '<div class="charBadge cost">💎 ' + ch.unlock + '</div>');
+    el.querySelector('.charInfoBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      openCharInfoModal(ch.id);
+    });
     el.addEventListener('click', () => {
       if (unlocked) {
         selectedCharId = ch.id;
@@ -1961,12 +2026,29 @@ function buildSkinRow() {
 function buildBiomeRow() {
   const row = document.getElementById('biomeRow');
   row.innerHTML = '';
-  for (const b of BIOMES) {
+  const modes = [
+    { id:'single', icon:'🗺', name:'Один биом' },
+    { id:'mixed', icon:'🌀', name:'Мозаика · 💎×1.5' }
+  ];
+  for (const m of modes) {
     const el = document.createElement('div');
-    el.className = 'biomeChip' + (selectedBiomeId === b.id?' selected':'');
-    el.innerHTML = '<span>' + b.icon + '</span><span>' + b.name + '</span>';
-    el.addEventListener('click', () => { selectedBiomeId = b.id; buildBiomeRow(); });
+    el.className = 'biomeChip' + (gameMode === m.id ? ' selected' : '');
+    el.innerHTML = '<span>' + m.icon + '</span><span>' + m.name + '</span>';
+    el.addEventListener('click', () => {
+      gameMode = m.id;
+      if (m.id === 'mixed') toast('🌀 Биомы мельче · старт случайный · алмазы ×1.5');
+      buildBiomeRow();
+    });
     row.appendChild(el);
+  }
+  if (gameMode === 'single') {
+    for (const b of BIOMES) {
+      const el = document.createElement('div');
+      el.className = 'biomeChip' + (selectedBiomeId === b.id ? ' selected' : '');
+      el.innerHTML = '<span>' + b.icon + '</span><span>' + b.name + '</span>';
+      el.addEventListener('click', () => { selectedBiomeId = b.id; buildBiomeRow(); });
+      row.appendChild(el);
+    }
   }
 }
 
@@ -1986,15 +2068,41 @@ function buildLevelRow() {
   }
 }
 
-function openAbilitiesModal() {
-  const ch = CHAR_BY_ID[selectedCharId];
+function openCharInfoModal(charId) {
+  const ch = CHAR_BY_ID[charId];
   if (!ch) return;
-  document.getElementById('abModalTitle').textContent = 'СПОСОБНОСТИ · ' + ch.name;
-  const list = document.getElementById('abilitiesList');
+  const sk = getSkin(ch.id);
+  document.getElementById('ciName').textContent = ch.name.toUpperCase();
+  document.getElementById('ciDesc').textContent = ch.desc || '';
+  document.getElementById('ciAvatar').innerHTML =
+    '<div style="width:200px;height:200px;border-radius:16px;background:linear-gradient(160deg,' + sk.color + ',' + sk.color2 + ');display:flex;align-items:center;justify-content:center;overflow:hidden;">' +
+      iconHTML(ch.icon, 'img/chars/' + ch.id + '_avatar.png', 190) +
+    '</div>';
+
+  const P = CONFIG.player;
+  const w = WEAPONS[ch.weapon];
+  const stats = [
+    ['❤', 'Здоровье', ch.hp],
+    ['👟', 'Скорость', ch.speed.toFixed(1)],
+    ['⚔', 'Урон', Math.round((ch.dmg || 1) * 100) + '%'],
+    ['🛡', 'Броня', ch.armor || 0],
+    ['🎯', 'Крит', Math.round((ch.crit || 0) * 100) + '%'],
+    ['💥', 'Крит. урон', '×' + P.critDmgBase.toFixed(1)],
+    ['💨', 'Уклонение', Math.round((ch.dodge || 0) * 100) + '%'],
+    ['🌿', 'Регенерация', (ch.regen || 0) + ' HP/сек'],
+    ['🗡', 'Оружие', w ? w.name : '—']
+  ];
+  let sHtml = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0 4px;">';
+  for (const row of stats) {
+    sHtml += '<div style="background:rgba(0,0,0,.3);border-radius:8px;padding:7px 10px;font-size:12px;color:#b8b8d4;display:flex;justify-content:space-between;align-items:center;">' +
+      '<span>' + row[0] + ' ' + row[1] + '</span><b style="color:#fff;">' + row[2] + '</b></div>';
+  }
+  sHtml += '</div>';
+  document.getElementById('ciStats').innerHTML = sHtml;
+
+  const list = document.getElementById('ciAbilities');
   list.innerHTML = '';
 
-  // оружие
-  const w = WEAPONS[ch.weapon];
   if (w) {
     list.innerHTML +=
       '<div class="abilityRow">' +
@@ -2005,7 +2113,6 @@ function openAbilitiesModal() {
         '</div>' +
       '</div>';
   }
-  // способности
   for (const a of ch.abilities) {
     list.innerHTML +=
       '<div class="abilityRow">' +
@@ -2016,7 +2123,7 @@ function openAbilitiesModal() {
         '</div>' +
       '</div>';
   }
-  document.getElementById('abilitiesModal').classList.remove('hidden');
+  document.getElementById('charInfoModal').classList.remove('hidden');
 }
 
 /* ============ TOAST ============ */
@@ -2079,9 +2186,23 @@ document.getElementById('skipUpgradeBtn').addEventListener('click', () => {
   if (player.pendingLevels > 0) { state='playing'; levelFx = 1.0; triggerLevelFx(); }
   else { state='playing'; lastTs = performance.now(); }
 });
-document.getElementById('viewAbilitiesBtn').addEventListener('click', openAbilitiesModal);
-document.getElementById('abCloseBtn').addEventListener('click', () => {
-  document.getElementById('abilitiesModal').classList.add('hidden');
+document.getElementById('rerollBtn').addEventListener('click', () => {
+  if (state !== 'levelup' || !player) return;
+  const cost = rerollCost();
+  if (runCoins < cost) { toast('Не хватает монет: нужно 🪙 ' + cost); return; }
+  runCoins -= cost;
+  rerollCount++;
+  currentUpgrades = generateUpgrades();
+  if (currentUpgrades.length === 0) { // качать больше нечего — вернём монеты
+    rerollCount--;
+    runCoins += cost;
+  } else {
+    renderUpgradeCards();
+    persistNow();
+  }
+});
+document.getElementById('ciCloseBtn').addEventListener('click', () => {
+  document.getElementById('charInfoModal').classList.add('hidden');
 });
 
 /* ============ СТАРТ ============ */
