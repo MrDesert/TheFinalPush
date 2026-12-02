@@ -64,14 +64,8 @@
     <div class="sectionTitle">Герой</div>
     <div class="grid" id="charGrid"></div>
 
-    <div class="sectionTitle">Скин</div>
-    <div class="skinRow" id="skinRow"></div>
-
     <div class="sectionTitle">Мир</div>
     <div class="biomeRow" id="biomeRow"></div>
-
-    <div class="sectionTitle">Стартовый уровень <span style="color:var(--dim);font-size:11px;text-transform:none;">(даёт бонусные способности за монеты)</span></div>
-    <div class="lvlRow" id="levelRow"></div>
 
     <div style="height:20px"></div>
     <button class="btn primary" id="startBtn" style="margin-bottom:26px;">⚔ НАЧАТЬ ЗАБЕГ</button>
@@ -117,7 +111,7 @@
       <p><b style="color:var(--gold)">📱 Телефон:</b> левая половина экрана — джойстик. Кнопка ⚡ — рывок. Атака автоматическая.</p>
       <p style="margin-top:12px;"><b style="color:var(--accent)">Уникальные герои:</b> каждый герой имеет своё оружие и свои способности. Улучшения между героями не смешиваются.</p>
       <p style="margin-top:8px;"><b style="color:var(--accent)">Монеты (🪙):</b> внутрираундовая валюта. Начинаете каждый забег с нуля и тратите на улучшения во время прокачки. Не тратятся — пропадают в конце раунда.</p>
-      <p style="margin-top:8px;"><b style="color:var(--accent)">Алмазы (💎):</b> копятся между забегами. Открывают героев, скины и стартовые уровни.</p>
+      <p style="margin-top:8px;"><b style="color:var(--accent)">Алмазы (💎):</b> копятся между забегами. Открывают героев, скины и прокачку героев.</p>
       <p style="margin-top:8px;"><b style="color:var(--accent)">Картинки:</b> положи в папку <code>img/</code> рядом с игрой — иконки и анимации подхватятся автоматически (см. подсказку внизу).</p>
     </div>
     <div style="height:14px"></div>
@@ -140,6 +134,10 @@
     <div class="modalSub" id="ciDesc"></div>
     <div id="ciAvatar" style="display:flex;justify-content:center;margin:10px 0;"></div>
     <div id="ciStats"></div>
+    <div class="sectionTitle">Скин</div>
+    <div class="skinRow" id="skinRow"></div>
+    <div class="sectionTitle">Прокачка за 💎</div>
+    <div id="ciUp"></div>
     <div class="sectionTitle">Оружие и способности</div>
     <div id="ciAbilities"></div>
     <div style="height:8px"></div>
@@ -201,19 +199,21 @@ function iconHTML(emoji, imgSrc, size) {
 function collectImagePaths() {
   const list = [];
   const add = s => { if (s && !list.includes(s)) list.push(s); };
-  // тайлы и декорации всех биомов
   for (const b of BIOMES) {
     add('img/tiles/' + b.id + '.png');
     for (const p of b.props) add('img/props/' + p + '.png');
   }
-  // герои: аватар, анимации бега/покоя, иконки способностей
   for (const ch of CHARACTERS) {
     add('img/chars/' + ch.id + '_avatar.png');
     add('img/chars/' + ch.id + '_run.png');
     add('img/chars/' + ch.id + '_idle.png');
+    for (const sk of (ch.skins || [])) {
+      add('img/chars/' + ch.id + '_' + sk.id + '_avatar.png');
+      add('img/chars/' + ch.id + '_' + sk.id + '_run.png');
+      add('img/chars/' + ch.id + '_' + sk.id + '_idle.png');
+    }
     for (const a of ch.abilities) add(abilityImagePath(ch.id, a.id));
   }
-  // оружие и враги
   for (const id in WEAPONS) add('img/weapons/' + id + '.png');
   for (const id in ENEMY_TYPES) add('img/enemies/' + id + '.png');
   return list;
@@ -251,7 +251,7 @@ const SAVE_KEY = 'isorogue_save_v3';
 const DEFAULT_SAVE = {
   diamonds: 0, bestTime: 0, bestKills: 0, bestLevel: 1, bestXp: 0, totalRuns: 0,
   unlocked: ['samurai','ninja','soldier','sumo','mage'],
-  skins: {}, selectedSkin: {}
+  skins: {}, selectedSkin: {}, charUp: {}
 };
 let save = loadSave();
 function loadSave() {
@@ -263,6 +263,7 @@ function loadSave() {
       if (!Array.isArray(s.unlocked)) s.unlocked = DEFAULT_SAVE.unlocked.slice();
       if (!s.skins) s.skins = {};
       if (!s.selectedSkin) s.selectedSkin = {};
+      if (!s.charUp) s.charUp = {};
       return s;
     }
   } catch(e){}
@@ -272,6 +273,7 @@ function loadSave() {
     if (old) {
       const o = JSON.parse(old);
       const s = Object.assign({}, DEFAULT_SAVE, o);
+      if (!s.charUp) s.charUp = {};
       return s;
     }
   } catch(e){}
@@ -354,11 +356,27 @@ function ab(id, name, icon, max, descFn, applyFn) {
   return { id, name, icon, max, desc: descFn, apply: applyFn };
 }
 
-
 function skinsFor(ch) {
-  return [{ id:'default', name:'Классика', cost:0, color:ch.color, color2:ch.color2 }]
-    .concat(CONFIG.skins || []);
+  const base = { id:'default', name:'Классика', cost:0, color:ch.color, color2:ch.color2 };
+  return [base].concat(ch.skins || []);
 }
+
+// путь спрайта скина с откатом на дефолтную картинку героя
+function skinSprite(charId, skinId, kind) { // kind: 'run' | 'idle'
+  if (skinId && skinId !== 'default') {
+    const p = 'img/chars/' + charId + '_' + skinId + '_' + kind + '.png';
+    if (imgCache[p]) return p;
+  }
+  return 'img/chars/' + charId + '_' + kind + '.png';
+}
+function skinAvatar(charId, skinId) {
+  if (skinId && skinId !== 'default') {
+    const p = 'img/chars/' + charId + '_' + skinId + '_avatar.png';
+    if (imgCache[p]) return p;
+  }
+  return 'img/chars/' + charId + '_avatar.png';
+}
+
 
 /* ============ ГЛОБАЛЬНОЕ СОСТОЯНИЕ ============ */
 let state = 'menu';
@@ -367,7 +385,7 @@ let player = null;
 let enemies = [], projectiles = [], pickups = [], particles = [], texts = [], effects = [], turrets = [];
 let spawnTimer = 0, bossTimer = 0, shake = 0;
 let startBiome = BIOMES[0];
-let selectedCharId = 'samurai', selectedBiomeId = 'field', selectedStartLevel = 0;
+let selectedCharId = 'samurai', selectedBiomeId = 'field';
 let gameMode = 'single'; // 'single' — весь мир из одного биома, 'mixed' — мозаика со случайным стартом
 let chunks = new Map();
 let animTime = 0;
@@ -375,7 +393,7 @@ let levelFx = 0;
 
 /* ============ КОНФИГ ============ */
 let CONFIG = null;
-let ENEMY_TYPES = {}, WEAPONS = {}, CHARACTERS = [], CHAR_BY_ID = {}, START_LEVELS = [];
+let ENEMY_TYPES = {}, WEAPONS = {}, CHARACTERS = [], CHAR_BY_ID = {};
 let MAX_ENEMIES = 130, CH = 12;
 const WEAPON_RANGE = { shuriken:12, rifle:16, magicbolt:14, bow:18, bomb:11, flame:10 };
 const JUMP_DUR = 0.45;
@@ -440,12 +458,13 @@ function buildFromConfig() {
     hp: ch.hp, speed: ch.speed, armor: ch.armor || 0, crit: ch.crit || 0, dodge: ch.dodge || 0,
     regen: ch.regen || 0, dmg: ch.dmg || 1, weapon: ch.weapon, unlock: ch.unlock || 0,
     desc: ch.desc, runFrames: ch.runFrames || 4,
+    up: ch.up || null,
+    skins: (ch.skins || []).map(s => Object.assign({}, s)),
     abilities: (ch.abilities || []).map(a => Object.assign({}, a))
   }));
   for (const a of (C.sharedAbilities || []))
     for (const c of CHARACTERS) c.abilities.push(Object.assign({}, a));
   CHAR_BY_ID = {}; for (const c of CHARACTERS) CHAR_BY_ID[c.id] = c;
-  START_LEVELS = C.startLevels || [];
   MAX_ENEMIES = (C.spawner && C.spawner.maxEnemies) || 130;
   CH = (C.spawner && C.spawner.chunk) || 12;
 }
@@ -633,23 +652,91 @@ function createPlayer(charId) {
   const ch = CHAR_BY_ID[charId] || CHARACTERS[0];
   const sk = getSkin(ch.id);
   const P = CONFIG.player;
+  const b = charBaseStats(ch);
   return {
     x:0, y:0, faceX:0, faceY:1, r:P.r,
-    maxHp:ch.hp, hp:ch.hp,
-    speed:ch.speed, dmgMult:ch.dmg||1, atkSpeedMult:1,
-    crit:ch.crit||P.critBase, critDmg:P.critDmgBase, armor:ch.armor||0, dodge:ch.dodge||0,
-    regen:ch.regen||0, pickupRange:P.pickupRange, xpMult:1, luck:0, thorns:0,
+    maxHp:b.maxHp, hp:b.maxHp,
+    speed:b.speed, dmgMult:b.dmg, atkSpeedMult:1,
+    crit:b.crit, critDmg:b.critDmg, armor:b.armor, dodge:b.dodge,
+    regen:b.regen, pickupRange:P.pickupRange, xpMult:1, luck:0, thorns:0,
     level:1, xp:0, xpNext:CONFIG.xp.startNext, pendingLevels:0,
     weapon:{ id:ch.weapon, level:1, timer:0 },
     abilityLevels:{},
-    char:ch, color:sk.color, color2:sk.color2,
+    char:ch, skinId:sk.id, color:sk.color, color2:sk.color2,
     dashCd:0, dashMax:P.dashMax, dashTime:0, invuln:0, hitFlash:0,
     kills:0, dmgDealt:0
   };
 }
 
+/* ============ ПРОКАЧКА ГЕРОЕВ ЗА АЛМАЗЫ ============ */
+const CHAR_UP_NAMES = { maxHp:'Здоровье', dmg:'Урон', armor:'Броня', crit:'Крит',
+  critDmg:'Крит. урон', dodge:'Уклонение', regen:'Регенерация', speed:'Скорость' };
+
+function charUpgradesFor(ch) { return ch.up || []; }
+function charUpLevels(charId) { return save.charUp[charId] || []; }
+function charUpCost(u, lv) { return u.cost + lv * (u.step || u.cost); }
+
+function upStatText(stat, per) {
+  switch (stat) {
+    case 'maxHp': return '+' + per + ' HP';
+    case 'armor': return '+' + per + ' брони';
+    case 'regen': return '+' + per + ' HP/сек';
+    case 'dmg': return '+' + Math.round((per-1)*100) + '% урона';
+    case 'speed': return '+' + Math.round((per-1)*100) + '% скорости';
+    case 'crit': return '+' + Math.round(per*100) + '% крита';
+    case 'critDmg': return '+' + Math.round(per*100) + '% крит. урона';
+    case 'dodge': return '+' + Math.round(per*100) + '% уклонения';
+    default: return 'усиление';
+  }
+}
+
+// базовые статы героя с учётом постоянной прокачки
+function charBaseStats(ch) {
+  const P = CONFIG.player;
+  const s = {
+    maxHp: ch.hp, speed: ch.speed, dmg: ch.dmg || 1,
+    armor: ch.armor || 0, crit: ch.crit || P.critBase,
+    critDmg: P.critDmgBase, dodge: ch.dodge || 0, regen: ch.regen || 0
+  };
+  const ups = charUpgradesFor(ch), lvls = charUpLevels(ch.id);
+  ups.forEach((u, i) => {
+    const lv = lvls[i] || 0;
+    if (!lv) return;
+    switch (u.stat) {
+      case 'maxHp': s.maxHp += u.per * lv; break;
+      case 'armor': s.armor += u.per * lv; break;
+      case 'regen': s.regen += u.per * lv; break;
+      case 'dmg': s.dmg *= Math.pow(u.per, lv); break;
+      case 'speed': s.speed *= Math.pow(u.per, lv); break;
+      case 'crit': s.crit = Math.min(0.8, s.crit + u.per * lv); break;
+      case 'critDmg': s.critDmg += u.per * lv; break;
+      case 'dodge': s.dodge = Math.min(P.dodgeCap, s.dodge + u.per * lv); break;
+    }
+  });
+  return s;
+}
+
+function buyCharUp(charId, i) {
+  const ch = CHAR_BY_ID[charId];
+  if (!ch) return;
+  const u = charUpgradesFor(ch)[i];
+  if (!u) return;
+  const lvls = save.charUp[charId] || (save.charUp[charId] = []);
+  const lv = lvls[i] || 0;
+  if (lv >= u.max) { toast('Максимум прокачано'); return; }
+  const cost = charUpCost(u, lv);
+  if (save.diamonds < cost) { toast('Не хватает алмазов: нужно 💎 ' + cost); return; }
+  save.diamonds -= cost;
+  lvls[i] = lv + 1;
+  persistNow();
+  toast('📈 ' + (CHAR_UP_NAMES[u.stat] || u.stat) + ' → ур. ' + (lv+1));
+  updateMenuStats();
+  if (!document.getElementById('charInfoModal').classList.contains('hidden')) openCharInfoModal(charId);
+  buildCharGrid();
+}
+
 /* ============ СТАРТ ============ */
-function startRun(charId, biomeId, startLevelIdx) {
+function startRun(charId, biomeId) {
   selectedCharId = charId;
   if (gameMode === 'mixed') {
     startBiome = pick(BIOMES);
@@ -657,17 +744,6 @@ function startRun(charId, biomeId, startLevelIdx) {
   } else {
     startBiome = BIOME_BY_ID[biomeId] || BIOMES[0];
   }
-  const startLvl = START_LEVELS[startLevelIdx] || START_LEVELS[0];
-
-  // списание стоимости стартового уровня
-if (startLvl.cost > 0) {
-  if (save.diamonds < startLvl.cost) {
-    toast('Не хватает алмазов: нужно 💎 ' + startLvl.cost);
-    return;
-  }
-  save.diamonds -= startLvl.cost;
-  persistNow();
-}
 
   time=0; kills=0; runXp=0; runCoins=5; runDiamonds=0;
   enemies.length=0; projectiles.length=0; pickups.length=0;
@@ -676,17 +752,6 @@ if (startLvl.cost > 0) {
   spawnTimer=0.6; bossTimer=CONFIG.spawner.bossFirst; rerollCount = 0;
 
   player = createPlayer(charId);
-
-  // применяем стартовые уровни способностей
-  if (startLvl.bonus > 0) {
-    applyStartingBonuses(player, startLvl.bonus);
-    player.level = startLvl.lvl;
-    player.xpNext = Math.floor(CONFIG.xp.base + player.level*CONFIG.xp.perLevel + Math.pow(player.level, CONFIG.xp.pow));
-    // ускоряем появление врагов
-    time = (startLvl.lvl - 1) * 18;
-    bossTimer = CONFIG.spawner.bossFirst - time*CONFIG.spawner.bossStartScale;
-  }
-
   cam.x = player.x; cam.y = player.y;
 
   save.totalRuns++;
@@ -702,6 +767,7 @@ if (startLvl.cost > 0) {
   if (isTouch) document.getElementById('dashBtn').style.display='flex';
   updateWeaponBar();
 }
+
 function applyStartingBonuses(p, count) {
   const ch = p.char;
   const avail = ch.abilities.slice();
@@ -1093,22 +1159,18 @@ function updateSpawner(dt) {
 }
 function spawnEnemy(forceBoss) {
   const S = CONFIG.spawner;
+  const TS = S.tierSeconds || 20;
   const ang = rand(0, TAU);
   const dist = rand(S.spawnDistMin, S.spawnDistMax);
   const x = player.x + Math.cos(ang)*dist;
   const y = player.y + Math.sin(ang)*dist;
   const biome = biomeAt(x, y);
   const list = biome.enemies;
-  // окно каждого тира: тир 0 — сразу, тир 1 — с tier2Delay, дальше — каждые tierSeconds
-  const tier2Delay = S.tier2Delay || S.tierSeconds * 2;
-  let maxTier = 0;
-  if (time >= tier2Delay) {
-    maxTier = Math.min(list.length-1, 1 + Math.floor((time - tier2Delay)/S.tierSeconds));
-  } else if (time >= S.tierSeconds) {
-    maxTier = 1;
-  }
+  // один параметр: тир 0 — сразу, каждые tierSeconds открывается следующий
+  const maxTier = Math.min(list.length - 1, Math.floor(time / TS));
   let idx = randInt(0, maxTier);
-  if (Math.random() < S.tierChanceUp && idx >= 1 && idx < list.length-1) idx++;
+  // прыжок тира не выходит за уже открытые — новый тир всегда появляется один
+  if (Math.random() < S.tierChanceUp && idx < maxTier) idx++;
   const typeId = list[idx];
   const def = ENEMY_TYPES[typeId];
   if (!def) return;
@@ -1748,20 +1810,21 @@ function drawPlayer(p) {
   }
 
   const moving = p.moving || p.dashTime > 0;
+  const sid = p.skinId || 'default';
+  const runFrames = p.char.runFrames || 4;
   let spr = null, frames = 1;
   if (moving) {
-    spr = getImage('img/chars/' + p.char.id + '_run.png');
-    frames = p.char.runFrames || 4;
+    spr = getImage(skinSprite(p.char.id, sid, 'run'));
+    frames = runFrames;
   } else {
-    spr = getImage('img/chars/' + p.char.id + '_idle.png');
-    if (!spr) { spr = getImage('img/chars/' + p.char.id + '_run.png'); frames = p.char.runFrames || 4; }
+    spr = getImage(skinSprite(p.char.id, sid, 'idle'));
+    if (!spr) { spr = getImage(skinSprite(p.char.id, sid, 'run')); frames = runFrames; }
   }
   if (spr) {
     const fw = spr.width / frames;
     const fh = spr.height;
     const frame = moving ? Math.floor(animTime * 8) % frames : 0;
     const sc = r * 4.2;
-    // тень всегда на земле
     ctx.fillStyle = 'rgba(0,0,0,.32)';
     ctx.beginPath(); ctx.ellipse(s0.x, s0.y, r*1.05, r*0.5, 0, 0, TAU); ctx.fill();
     const flip = p.faceX < 0;
@@ -1953,7 +2016,7 @@ function buildCharGrid() {
     const sk = getSkin(ch.id);
     const el = document.createElement('div');
     el.className = 'charCard' + (unlocked?'':' locked') + (selectedCharId === ch.id?' selected':'');
-    const iconSrc = 'img/chars/' + ch.id + '_avatar.png';
+    const iconSrc = skinAvatar(ch.id, sk.id);
     el.innerHTML =
       '<div class="charIcon" style="background:linear-gradient(160deg,' + sk.color + ',' + sk.color2 + ')">' +
         iconHTML(ch.icon, iconSrc, 500) +
@@ -1971,7 +2034,7 @@ function buildCharGrid() {
     el.addEventListener('click', () => {
       if (unlocked) {
         selectedCharId = ch.id;
-        buildCharGrid(); buildSkinRow(); buildLevelRow();
+        buildCharGrid(); 
       } else {
         if (save.diamonds >= ch.unlock) {
           save.diamonds -= ch.unlock;
@@ -1979,7 +2042,7 @@ function buildCharGrid() {
           persistNow();
           selectedCharId = ch.id;
           toast('🎉 Открыт герой: ' + ch.name);
-          updateMenuStats(); buildCharGrid(); buildSkinRow(); buildLevelRow();
+          updateMenuStats(); buildCharGrid();
         } else toast('Не хватает алмазов: нужно 💎 ' + ch.unlock);
       }
     });
@@ -1987,18 +2050,17 @@ function buildCharGrid() {
   }
 }
 
-function buildSkinRow() {
-  const row = document.getElementById('skinRow');
+function buildCharSkins(charId) {
+  const ch = CHAR_BY_ID[charId];
+  const row = document.getElementById('ciSkins');
+  if (!ch || !row) return;
   row.innerHTML = '';
-  const ch = CHAR_BY_ID[selectedCharId];
-  if (!ch) return;
-  const skins = skinsFor(ch);
   const sel = save.selectedSkin[ch.id] || 'default';
-  for (const sk of skins) {
+  for (const sk of skinsFor(ch)) {
     const key = ch.id + ':' + sk.id;
     const owned = sk.cost === 0 || save.skins[key];
     const el = document.createElement('div');
-    el.className = 'skinChip' + (sel === sk.id?' selected':'') + (owned?'':' locked');
+    el.className = 'skinChip' + (sel === sk.id ? ' selected' : '') + (owned ? '' : ' locked');
     el.innerHTML =
       '<div class="skinDot" style="background:linear-gradient(150deg,' + sk.color + ',' + sk.color2 + ')"></div>' +
       '<div class="skinName">' + sk.name + '</div>' +
@@ -2007,7 +2069,8 @@ function buildSkinRow() {
       if (owned) {
         save.selectedSkin[ch.id] = sk.id;
         persistNow();
-        buildSkinRow(); buildCharGrid();
+        buildCharGrid();
+        openCharInfoModal(ch.id);
       } else {
         if (save.diamonds >= sk.cost) {
           save.diamonds -= sk.cost;
@@ -2015,7 +2078,8 @@ function buildSkinRow() {
           save.selectedSkin[ch.id] = sk.id;
           persistNow();
           toast('🎨 Открыт скин: ' + sk.name);
-          updateMenuStats(); buildSkinRow(); buildCharGrid();
+          updateMenuStats(); buildCharGrid();
+          openCharInfoModal(ch.id);
         } else toast('Не хватает алмазов: нужно 💎 ' + sk.cost);
       }
     });
@@ -2076,20 +2140,21 @@ function openCharInfoModal(charId) {
   document.getElementById('ciDesc').textContent = ch.desc || '';
   document.getElementById('ciAvatar').innerHTML =
     '<div style="width:200px;height:200px;border-radius:16px;background:linear-gradient(160deg,' + sk.color + ',' + sk.color2 + ');display:flex;align-items:center;justify-content:center;overflow:hidden;">' +
-      iconHTML(ch.icon, 'img/chars/' + ch.id + '_avatar.png', 190) +
+      iconHTML(ch.icon, skinAvatar(ch.id, sk.id), 190) +
     '</div>';
 
-  const P = CONFIG.player;
+  const b = charBaseStats(ch);
   const w = WEAPONS[ch.weapon];
+  const wDmg = (w && w.base && w.base.dmg !== undefined) ? Math.round(w.base.dmg * b.dmg) : null;
   const stats = [
-    ['❤', 'Здоровье', ch.hp],
-    ['👟', 'Скорость', ch.speed.toFixed(1)],
-    ['⚔', 'Урон', Math.round((ch.dmg || 1) * 100) + '%'],
-    ['🛡', 'Броня', ch.armor || 0],
-    ['🎯', 'Крит', Math.round((ch.crit || 0) * 100) + '%'],
-    ['💥', 'Крит. урон', '×' + P.critDmgBase.toFixed(1)],
-    ['💨', 'Уклонение', Math.round((ch.dodge || 0) * 100) + '%'],
-    ['🌿', 'Регенерация', (ch.regen || 0) + ' HP/сек'],
+    ['❤', 'Здоровье', Math.round(b.maxHp)],
+    ['👟', 'Скорость', b.speed.toFixed(1)],
+    ['⚔', 'Урон', wDmg !== null ? wDmg + ' за атаку' : Math.round(b.dmg*100) + '%'],
+    ['🛡', 'Броня', b.armor],
+    ['🎯', 'Крит', Math.round(b.crit*100) + '%'],
+    ['💥', 'Крит. урон', '×' + b.critDmg.toFixed(1)],
+    ['💨', 'Уклонение', Math.round(b.dodge*100) + '%'],
+    ['🌿', 'Регенерация', b.regen + ' HP/сек'],
     ['🗡', 'Оружие', w ? w.name : '—']
   ];
   let sHtml = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0 4px;">';
@@ -2099,6 +2164,34 @@ function openCharInfoModal(charId) {
   }
   sHtml += '</div>';
   document.getElementById('ciStats').innerHTML = sHtml;
+
+  buildCharSkins(ch.id);
+
+  const upWrap = document.getElementById('ciUp');
+  if (upWrap) {
+    upWrap.innerHTML = '';
+    const ups = charUpgradesFor(ch), lvls = charUpLevels(ch.id);
+    for (let i = 0; i < ups.length; i++) {
+      const u = ups[i], lv = lvls[i] || 0, maxed = lv >= u.max, cost = charUpCost(u, lv);
+      const row = document.createElement('div');
+      row.className = 'abilityRow';
+      row.innerHTML =
+        '<div class="abBody">' +
+          '<div class="abName">' + (CHAR_UP_NAMES[u.stat] || u.stat) +
+            ' <span style="color:var(--accent);font-size:11px">(ур. ' + lv + '/' + u.max + ')</span></div>' +
+          '<div class="abDesc">' + upStatText(u.stat, u.per) + ' за уровень</div>' +
+        '</div>';
+      const btn = document.createElement('button');
+      btn.className = 'btn small';
+      btn.style.margin = '0';
+      btn.style.minWidth = '92px';
+      btn.textContent = maxed ? 'MAX' : '💎 ' + cost;
+      if (maxed) btn.disabled = true;
+      btn.addEventListener('click', () => buyCharUp(ch.id, i));
+      row.appendChild(btn);
+      upWrap.appendChild(row);
+    }
+  }
 
   const list = document.getElementById('ciAbilities');
   list.innerHTML = '';
@@ -2140,7 +2233,7 @@ function toast(msg) {
 document.getElementById('playBtn').addEventListener('click', () => {
   document.getElementById('menuScreen').classList.add('hidden');
   document.getElementById('selectScreen').classList.remove('hidden');
-  updateMenuStats(); buildCharGrid(); buildSkinRow(); buildBiomeRow(); buildLevelRow();
+  updateMenuStats(); buildCharGrid(); buildBiomeRow();
 });
 document.getElementById('howBtn').addEventListener('click', () => {
   document.getElementById('howModal').classList.remove('hidden');
@@ -2154,7 +2247,7 @@ document.getElementById('backToMenu').addEventListener('click', () => {
   updateMenuStats();
 });
 document.getElementById('startBtn').addEventListener('click', () => {
-  startRun(selectedCharId, selectedBiomeId, selectedStartLevel);
+  startRun(selectedCharId, selectedBiomeId);
 });
 document.getElementById('pauseBtn').addEventListener('click', togglePause);
 document.getElementById('resumeBtn').addEventListener('click', togglePause);
@@ -2169,7 +2262,7 @@ document.getElementById('quitBtn').addEventListener('click', () => {
 });
 document.getElementById('retryBtn').addEventListener('click', () => {
   document.getElementById('gameoverModal').classList.add('hidden');
-  startRun(selectedCharId, selectedBiomeId, selectedStartLevel);
+  startRun(selectedCharId, selectedBiomeId);
 });
 document.getElementById('goMenuBtn').addEventListener('click', () => {
   document.getElementById('gameoverModal').classList.add('hidden');

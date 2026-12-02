@@ -48,6 +48,12 @@
   },
   "characters": [
     {"id":"samurai","name":"Самурай","icon":"","color":"#e05252","color2":"#2b2b40","hp":130,"speed":3.0,"armor":2,"weapon":"katana","unlock":0,"desc":"Мастер клинка. Крепкое здоровье и +2 брони.",
+      "up":[{"stat":"maxHp","per":15,"max":10,"cost":4,"step":3},{"stat":"dmg","per":1.05,"max":10,"cost":5,"step":4},{"stat":"armor","per":1,"max":10,"cost":4,"step":3},{"stat":"crit","per":0.02,"max":8,"cost":5,"step":4}],
+      "skins":[
+        {"id":"oni","name":"Они","cost":40,"color":"#c03030","color2":"#3a0a0a"},
+        {"id":"daimyo","name":"Даймё","cost":80,"color":"#ffcc44","color2":"#6a4a00"},
+        {"id":"yuki","name":"Юки","cost":120,"color":"#8fd8ff","color2":"#1a3a5a"}
+      ],
      "abilities":[
        {"id":"iaido","name":"Иайдо","icon":"⚔️","max":5,"stat":"crit","per":0.04,"stat2":"critDmg","per2":0.10},
        {"id":"bushido","name":"Бусидо","icon":"🎴","max":5,"stat":"armor","per":3},
@@ -56,93 +62,159 @@
        {"id":"swiftblade","name":"Быстрый клинок","icon":"💨","max":5,"stat":"atkSpeedMult","per":1.10}
      ]},
     {"id":"ninja","name":"Ниндзя","icon":"","color":"#454568","color2":"#7de0c8","hp":80,"speed":3.9,"dodge":0.15,"weapon":"shuriken","unlock":0,"desc":"Быстрый и уклончивый. 15% шанс уклонения.",
-     "abilities":[
+      "up":[{"stat":"maxHp","per":10,"max":10,"cost":4,"step":3},{"stat":"dodge","per":0.015,"max":10,"cost":5,"step":4},{"stat":"dmg","per":1.05,"max":10,"cost":5,"step":4},{"stat":"crit","per":0.02,"max":8,"cost":5,"step":4}],
+      "skins":[
+        {"id":"shadow","name":"Тень","cost":40,"color":"#2a2a3e","color2":"#101018"},
+        {"id":"neon","name":"Неон","cost":80,"color":"#39ffb0","color2":"#0a2a2a"},
+        {"id":"crimson","name":"Кровавый","cost":120,"color":"#8a1a2a","color2":"#2a0a12"}
+      ],
+      "abilities":[
        {"id":"shadowstep","name":"Тень","icon":"🌫","max":5,"stat":"dodge","per":0.07},
        {"id":"swift","name":"Скорость","icon":"⚡","max":5,"stat":"speed","per":1.08},
        {"id":"precision","name":"Точность","icon":"🎯","max":5,"stat":"crit","per":0.05},
        {"id":"deadly","name":"Смертельность","icon":"☠️","max":6,"stat":"dmgMult","per":1.11},
        {"id":"quickhands","name":"Быстрые руки","icon":"✋","max":5,"stat":"atkSpeedMult","per":1.11}
-     ]},
+      ]},
     {"id":"soldier","name":"Солдат","icon":"","color":"#5a7a3a","color2":"#c8b06a","hp":112,"speed":3.1,"crit":0.12,"weapon":"rifle","unlock":0,"desc":"Дисциплина и точность. +12% шанс крита.",
-     "abilities":[
+      "up":[{"stat":"maxHp","per":15,"max":10,"cost":4,"step":3},{"stat":"armor","per":1,"max":10,"cost":4,"step":3},{"stat":"dmg","per":1.05,"max":10,"cost":5,"step":4},{"stat":"regen","per":0.3,"max":8,"cost":4,"step":3}],
+      "skins":[
+        {"id":"desert","name":"Пустынник","cost":40,"color":"#c8a86a","color2":"#6a5a30"},
+        {"id":"nightops","name":"Ночной патруль","cost":80,"color":"#3a4a5a","color2":"#141a24"},
+        {"id":"cyber","name":"Кибер","cost":120,"color":"#7de0ff","color2":"#1a2a3a"}
+      ],
+      "abilities":[
        {"id":"discipline","name":"Дисциплина","icon":"","max":5,"stat":"maxHp","per":16},
        {"id":"plates","name":"Пластины","icon":"🛡️","max":5,"stat":"armor","per":3},
        {"id":"precision","name":"Точность","icon":"🎯","max":6,"stat":"crit","per":0.05},
        {"id":"reload","name":"Перезарядка","icon":"🔁","max":6,"stat":"dmgMult","per":1.12},
        {"id":"adrenaline","name":"Адреналин","icon":"💉","max":5,"stat":"atkSpeedMult","per":1.10}
-     ]},
+      ]},
     {"id":"sumo","name":"Сумоист","icon":"","color":"#d98c3f","color2":"#8a3b2a","hp":210,"speed":2.5,"armor":3,"dmg":1.1,"weapon":"shockwave","unlock":0,"desc":"Гора мышц. Огромный запас HP, но медленный.",
-     "abilities":[
+      "up":[{"stat":"maxHp","per":25,"max":10,"cost":4,"step":3},{"stat":"armor","per":1,"max":12,"cost":4,"step":3},{"stat":"dmg","per":1.05,"max":10,"cost":5,"step":4},{"stat":"speed","per":1.015,"max":6,"cost":4,"step":3}],
+      "skins":[
+        {"id":"sakura","name":"Сакура","cost":40,"color":"#ff9bb0","color2":"#7a2a3a"},
+        {"id":"steel","name":"Стальной","cost":80,"color":"#9aa8b8","color2":"#3a4450"},
+        {"id":"oni","name":"Демон","cost":120,"color":"#c03040","color2":"#2a0a14"}
+      ],
+      "abilities":[
        {"id":"mass","name":"Масса","icon":"⚖️","max":6,"stat":"maxHp","per":26},
        {"id":"thickskin","name":"Толстая кожа","icon":"🐘","max":5,"stat":"armor","per":4},
        {"id":"force","name":"Сила","icon":"💢","max":6,"stat":"dmgMult","per":1.11},
        {"id":"burst","name":"Взрывная волна","icon":"💥","max":5,"stat":"dmgMult","per":1.05},
        {"id":"anger","name":"Гнев","icon":"😤","max":5,"stat":"atkSpeedMult","per":1.10}
-     ]},
+      ]},
     {"id":"mage","name":"Маг","icon":"","color":"#7b5cd6","color2":"#c9a9ff","hp":86,"speed":3.2,"dmg":1.25,"weapon":"magicbolt","unlock":0,"desc":"Хрупкий, но весь урон +25%.",
-     "abilities":[
+      "up":[{"stat":"dmg","per":1.05,"max":12,"cost":5,"step":4},{"stat":"crit","per":0.02,"max":8,"cost":5,"step":4},{"stat":"regen","per":0.3,"max":8,"cost":4,"step":3},{"stat":"maxHp","per":10,"max":10,"cost":4,"step":3}],
+      "skins":[
+        {"id":"frost","name":"Ледяной","cost":40,"color":"#8fd8ff","color2":"#1a3a5a"},
+        {"id":"void","name":"Пустота","cost":80,"color":"#5a3a8a","color2":"#12081e"},
+        {"id":"storm","name":"Гроза","cost":120,"color":"#ffe97a","color2":"#5a4a10"}
+      ],
+      "abilities":[
        {"id":"arcane","name":"Аркана","icon":"📖","max":6,"stat":"dmgMult","per":1.13},
        {"id":"mana","name":"Мана","icon":"✨","max":5,"stat":"atkSpeedMult","per":1.12},
        {"id":"ward","name":"Оберег","icon":"🔰","max":5,"stat":"armor","per":2},
        {"id":"absorb","name":"Поглощение","icon":"🌊","max":5,"stat":"regen","per":0.7},
        {"id":"focus","name":"Фокус","icon":"🧠","max":5,"stat":"crit","per":0.05}
-     ]},
+      ]},
     {"id":"berserk","name":"Берсерк","icon":"","color":"#b53a2a","color2":"#f0d090","hp":155,"speed":3.2,"dmg":1.15,"weapon":"axe","unlock":120,"desc":"Ярость: чем меньше HP, тем больше урон.",
-     "abilities":[
-       {"id":"rage","name":"Ярость","icon":"😡","max":6,"stat":"dmgMult","per":1.13},
-       {"id":"fury","name":"Неистовство","icon":"🔥","max":5,"stat":"atkSpeedMult","per":1.12},
-       {"id":"toughness","name":"Стойкость","icon":"🐂","max":5,"stat":"maxHp","per":20},
-       {"id":"bloodlust","name":"Кровожадность","icon":"🩸","max":5,"stat":"regen","per":0.9},
-       {"id":"reckless","name":"Безрассудство","icon":"🎲","max":5,"stat":"crit","per":0.05}
-     ]},
+      "up":[{"stat":"dmg","per":1.06,"max":10,"cost":6,"step":5},{"stat":"maxHp","per":15,"max":10,"cost":4,"step":3},{"stat":"critDmg","per":0.08,"max":8,"cost":5,"step":4},{"stat":"speed","per":1.02,"max":6,"cost":4,"step":3}],
+      "skins":[
+        {"id":"woad","name":"Варвар","cost":40,"color":"#6a8a4a","color2":"#2a3a1a"},
+        {"id":"flame","name":"Пламя","cost":80,"color":"#ff7a20","color2":"#4a1408"},
+        {"id":"reaper","name":"Жнец","cost":120,"color":"#4a3a6a","color2":"#14101e"}
+      ],
+      "abilities":[
+        {"id":"rage","name":"Ярость","icon":"😡","max":6,"stat":"dmgMult","per":1.13},
+        {"id":"fury","name":"Неистовство","icon":"🔥","max":5,"stat":"atkSpeedMult","per":1.12},
+        {"id":"toughness","name":"Стойкость","icon":"🐂","max":5,"stat":"maxHp","per":20},
+        {"id":"bloodlust","name":"Кровожадность","icon":"🩸","max":5,"stat":"regen","per":0.9},
+        {"id":"reckless","name":"Безрассудство","icon":"🎲","max":5,"stat":"crit","per":0.05}
+      ]},
     {"id":"monk","name":"Монах","icon":"","color":"#d9a441","color2":"#6b4b1f","hp":115,"speed":3.3,"regen":1.3,"weapon":"staff","unlock":150,"desc":"Восстанавливает 1.3 HP в секунду.",
-     "abilities":[
-       {"id":"meditation","name":"Медитация","icon":"🧘","max":6,"stat":"regen","per":0.9},
-       {"id":"chi","name":"Ци","icon":"☯️","max":5,"stat":"atkSpeedMult","per":1.12},
-       {"id":"innerpeace","name":"Внутренний покой","icon":"🕊","max":5,"stat":"armor","per":3},
-       {"id":"swift","name":"Лёгкость","icon":"🍃","max":5,"stat":"speed","per":1.08},
-       {"id":"purity","name":"Чистота","icon":"💎","max":5,"stat":"maxHp","per":18}
-     ]},
+      "up":[{"stat":"regen","per":0.4,"max":10,"cost":4,"step":3},{"stat":"maxHp","per":14,"max":10,"cost":4,"step":3},{"stat":"armor","per":1,"max":8,"cost":4,"step":3},{"stat":"dmg","per":1.05,"max":10,"cost":5,"step":4}],
+      "skins":[
+        {"id":"saffron","name":"Шафран","cost":40,"color":"#ffb84a","color2":"#8a5a10"},
+        {"id":"jade","name":"Нефрит","cost":80,"color":"#5ad8a0","color2":"#1a4a34"},
+        {"id":"cloud","name":"Облако","cost":120,"color":"#e8e8f4","color2":"#6a6a8a"}
+      ],
+      "abilities":[
+        {"id":"meditation","name":"Медитация","icon":"🧘","max":6,"stat":"regen","per":0.9},
+        {"id":"chi","name":"Ци","icon":"☯️","max":5,"stat":"atkSpeedMult","per":1.12},
+        {"id":"innerpeace","name":"Внутренний покой","icon":"🕊","max":5,"stat":"armor","per":3},
+        {"id":"swift","name":"Лёгкость","icon":"🍃","max":5,"stat":"speed","per":1.08},
+        {"id":"purity","name":"Чистота","icon":"💎","max":5,"stat":"maxHp","per":18}
+      ]},
     {"id":"archer","name":"Лучник","icon":"","color":"#3a7a5a","color2":"#d8e8a0","hp":96,"speed":3.4,"weapon":"bow","unlock":180,"desc":"Дальний бой. Стрелы пробивают врагов.",
-     "abilities":[
-       {"id":"eagle","name":"Орлиный глаз","icon":"👁","max":6,"stat":"crit","per":0.06},
-       {"id":"quickdraw","name":"Скорострельность","icon":"⏩","max":5,"stat":"atkSpeedMult","per":1.11},
-       {"id":"sturdy","name":"Выносливость","icon":"💪","max":5,"stat":"maxHp","per":14},
-       {"id":"pierce","name":"Пробитие","icon":"🏹","max":6,"stat":"dmgMult","per":1.12},
-       {"id":"agility","name":"Ловкость","icon":"🐆","max":5,"stat":"speed","per":1.09}
-     ]},
+      "up":[{"stat":"crit","per":0.025,"max":8,"cost":5,"step":4},{"stat":"dmg","per":1.05,"max":10,"cost":5,"step":4},{"stat":"speed","per":1.02,"max":6,"cost":4,"step":3},{"stat":"maxHp","per":12,"max":10,"cost":4,"step":3}],
+      "skins":[
+        {"id":"forest","name":"Лесник","cost":40,"color":"#5a8a3a","color2":"#243a14"},
+        {"id":"ranger","name":"Следопыт","cost":80,"color":"#a8d8a0","color2":"#2a4a2a"},
+        {"id":"hawk","name":"Сокол","cost":120,"color":"#c8e8ff","color2":"#2a4a6a"}
+      ],
+      "abilities":[
+        {"id":"eagle","name":"Орлиный глаз","icon":"👁","max":6,"stat":"crit","per":0.06},
+        {"id":"quickdraw","name":"Скорострельность","icon":"⏩","max":5,"stat":"atkSpeedMult","per":1.11},
+        {"id":"sturdy","name":"Выносливость","icon":"💪","max":5,"stat":"maxHp","per":14},
+        {"id":"pierce","name":"Пробитие","icon":"🏹","max":6,"stat":"dmgMult","per":1.12},
+        {"id":"agility","name":"Ловкость","icon":"🐆","max":5,"stat":"speed","per":1.09}
+      ]},
     {"id":"bomber","name":"Подрывник","icon":"","color":"#8a5a2a","color2":"#ff9b3d","hp":108,"speed":3.1,"weapon":"bomb","unlock":220,"desc":"Взрывы по площади. Осторожнее!",
-     "abilities":[
-       {"id":"bigboom","name":"Большой бум","icon":"💥","max":5,"stat":"dmgMult","per":1.06},
-       {"id":"morebombs","name":"Больше бомб","icon":"🧨","max":5,"stat":"atkSpeedMult","per":1.11},
-       {"id":"safety","name":"Техника безопасности","icon":"🦺","max":5,"stat":"armor","per":3},
-       {"id":"firepower","name":"Огневая мощь","icon":"🔥","max":6,"stat":"dmgMult","per":1.13},
-       {"id":"fuses","name":"Запасы","icon":"📦","max":5,"stat":"maxHp","per":18}
-     ]},
+      "up":[{"stat":"dmg","per":1.06,"max":10,"cost":6,"step":5},{"stat":"maxHp","per":14,"max":10,"cost":4,"step":3},{"stat":"armor","per":1,"max":8,"cost":4,"step":3},{"stat":"regen","per":0.3,"max":8,"cost":4,"step":3}],
+      "skins":[
+        {"id":"hazmat","name":"Химик","cost":40,"color":"#b8e04a","color2":"#3a4a10"},
+        {"id":"fireworks","name":"Фейерверк","cost":80,"color":"#ff5c9a","color2":"#3a1030"},
+        {"id":"iron","name":"Железный","cost":120,"color":"#9aa8b8","color2":"#3a4450"}
+      ],
+      "abilities":[
+        {"id":"bigboom","name":"Большой бум","icon":"💥","max":5,"stat":"dmgMult","per":1.06},
+        {"id":"morebombs","name":"Больше бомб","icon":"🧨","max":5,"stat":"atkSpeedMult","per":1.11},
+        {"id":"safety","name":"Техника безопасности","icon":"🦺","max":5,"stat":"armor","per":3},
+        {"id":"firepower","name":"Огневая мощь","icon":"🔥","max":6,"stat":"dmgMult","per":1.13},
+        {"id":"fuses","name":"Запасы","icon":"📦","max":5,"stat":"maxHp","per":18}
+      ]},
     {"id":"vampire","name":"Вампир","icon":"","color":"#6a2a4a","color2":"#e04a7a","hp":102,"speed":3.5,"weapon":"claws","unlock":260,"desc":"Восстанавливает HP с каждого убийства.",
-     "abilities":[
-       {"id":"bloodthirst","name":"Жажда крови","icon":"🩸","max":6,"stat":"dmgMult","per":1.13},
-       {"id":"night","name":"Ночная скорость","icon":"🌙","max":5,"stat":"speed","per":1.09},
-       {"id":"bat","name":"Форма летучей мыши","icon":"🦇","max":5,"stat":"dodge","per":0.06},
-       {"id":"feast","name":"Пир","icon":"🍷","max":5,"stat":"regen","per":0.9},
-       {"id":"lifesteal","name":"Жизнекрад","icon":"❤️","max":5,"stat":"maxHp","per":16}
-     ]},
+      "up":[{"stat":"regen","per":0.4,"max":8,"cost":4,"step":3},{"stat":"dmg","per":1.05,"max":10,"cost":5,"step":4},{"stat":"dodge","per":0.015,"max":8,"cost":5,"step":4},{"stat":"maxHp","per":14,"max":10,"cost":4,"step":3}],
+      "skins":[
+        {"id":"crimson","name":"Алый","cost":40,"color":"#c02040","color2":"#2a0810"},
+        {"id":"nocturne","name":"Ноктюрн","cost":80,"color":"#6a5acd","color2":"#1a1030"},
+        {"id":"pale","name":"Бледный","cost":120,"color":"#d8d8e8","color2":"#3a3a4a"}
+      ],
+      "abilities":[
+        {"id":"bloodthirst","name":"Жажда крови","icon":"🩸","max":6,"stat":"dmgMult","per":1.13},
+        {"id":"night","name":"Ночная скорость","icon":"🌙","max":5,"stat":"speed","per":1.09},
+        {"id":"bat","name":"Форма летучей мыши","icon":"🦇","max":5,"stat":"dodge","per":0.06},
+        {"id":"feast","name":"Пир","icon":"🍷","max":5,"stat":"regen","per":0.9},
+        {"id":"lifesteal","name":"Жизнекрад","icon":"❤️","max":5,"stat":"maxHp","per":16}
+      ]},
     {"id":"engineer","name":"Инженер","icon":"","color":"#3a6a8a","color2":"#7de0ff","hp":118,"speed":3.0,"weapon":"turret","unlock":300,"desc":"Ставит автоматические турели.",
-     "abilities":[
-       {"id":"moreturrets","name":"Больше турелей","icon":"🔧","max":5,"stat":"atkSpeedMult","per":1.11},
-       {"id":"strong","name":"Усиленные турели","icon":"💪","max":6,"stat":"dmgMult","per":1.13},
-       {"id":"armor","name":"Броня","icon":"🛡️","max":5,"stat":"armor","per":3},
-       {"id":"tech","name":"Технологии","icon":"📡","max":5,"stat":"dmgMult","per":1.05},
-       {"id":"vitality","name":"Живучесть","icon":"❤️","max":5,"stat":"maxHp","per":18}
-     ]},
+      "up":[{"stat":"armor","per":1,"max":10,"cost":4,"step":3},{"stat":"dmg","per":1.05,"max":10,"cost":5,"step":4},{"stat":"regen","per":0.3,"max":8,"cost":4,"step":3},{"stat":"maxHp","per":14,"max":10,"cost":4,"step":3}],
+      "skins":[
+        {"id":"rust","name":"Ржавый","cost":40,"color":"#b87a3a","color2":"#4a2a10"},
+        {"id":"prototype","name":"Прототип","cost":80,"color":"#7de0ff","color2":"#102830"},
+        {"id":"golden","name":"Золотой","cost":120,"color":"#ffd166","color2":"#6a4a00"}
+      ],
+      "abilities":[
+        {"id":"moreturrets","name":"Больше турелей","icon":"🔧","max":5,"stat":"atkSpeedMult","per":1.11},
+        {"id":"strong","name":"Усиленные турели","icon":"💪","max":6,"stat":"dmgMult","per":1.13},
+        {"id":"armor","name":"Броня","icon":"🛡️","max":5,"stat":"armor","per":3},
+        {"id":"tech","name":"Технологии","icon":"📡","max":5,"stat":"dmgMult","per":1.05},
+        {"id":"vitality","name":"Живучесть","icon":"❤️","max":5,"stat":"maxHp","per":18}
+      ]},
     {"id":"druid","name":"Друид","icon":"","color":"#4a8a4a","color2":"#b8f0a0","hp":124,"speed":3.1,"regen":0.6,"weapon":"flame","unlock":340,"desc":"Пламя природы и слабая регенерация.",
-     "abilities":[
-       {"id":"wrath","name":"Гнев природы","icon":"🌿","max":6,"stat":"dmgMult","per":1.12},
-       {"id":"rapid","name":"Быстрое пламя","icon":"🔥","max":5,"stat":"atkSpeedMult","per":1.11},
-       {"id":"root","name":"Корни","icon":"🌳","max":5,"stat":"armor","per":3},
-       {"id":"regrowth","name":"Возрождение","icon":"🍃","max":5,"stat":"regen","per":0.9},
-       {"id":"wild","name":"Дикость","icon":"🐺","max":5,"stat":"speed","per":1.08}
-     ]}
+      "up":[{"stat":"regen","per":0.4,"max":10,"cost":4,"step":3},{"stat":"dmg","per":1.05,"max":10,"cost":5,"step":4},{"stat":"maxHp","per":14,"max":10,"cost":4,"step":3},{"stat":"speed","per":1.015,"max":6,"cost":4,"step":3}],
+      "skins":[
+        {"id":"spring","name":"Весна","cost":40,"color":"#8ae06a","color2":"#2a4a1a"},
+        {"id":"autumn","name":"Осень","cost":80,"color":"#e0a03a","color2":"#4a2a08"},
+        {"id":"moonflower","name":"Лунный","cost":120,"color":"#b8e8ff","color2":"#1a2a4a"}
+      ],
+      "abilities":[
+        {"id":"wrath","name":"Гнев природы","icon":"🌿","max":6,"stat":"dmgMult","per":1.12},
+        {"id":"rapid","name":"Быстрое пламя","icon":"🔥","max":5,"stat":"atkSpeedMult","per":1.11},
+        {"id":"root","name":"Корни","icon":"🌳","max":5,"stat":"armor","per":3},
+        {"id":"regrowth","name":"Возрождение","icon":"🍃","max":5,"stat":"regen","per":0.9},
+        {"id":"wild","name":"Дикость","icon":"🐺","max":5,"stat":"speed","per":1.08}
+      ]}
   ],
 "sharedAbilities": [
   {"id":"magnet","name":"Магнит","icon":"🧲","max":5,"stat":"pickupRange","per":0.6,"img":"img/abilities/magnet.png"},
@@ -157,18 +229,6 @@
     {"id":"ice","name":"Ледяные пустоши","icon":"❄️","f1":"#597a8b","f2":"#628696","props":["pine","icecrystal","snowrock","deadtree","pine"],"enemies":["frostslime","icewolf","yeti","icegolem"]},
     {"id":"swamp","name":"Гнилые топи","icon":"🍄","f1":"#38492a","f2":"#405134","props":["mushroom","reed","deadtree","rock","mushroom"],"enemies":["toad","swamper","mosquito","hydra"]},
     {"id":"grave","name":"Кладбище","icon":"⚰️","f1":"#2d293a","f2":"#343044","props":["tombstone","deadtree","skull","bonepile","tombstone"],"enemies":["skeleton","ghost","zombie","necromancer"]}
-  ],
-  "startLevels": [
-    {"lvl":1,"bonus":0,"cost":0,"name":"Новичок"},
-    {"lvl":3,"bonus":2,"cost":15,"name":"Опытный"},
-    {"lvl":5,"bonus":4,"cost":45,"name":"Ветеран"},
-    {"lvl":8,"bonus":7,"cost":120,"name":"Мастер"}
-  ],
-  "skins": [
-    {"id":"neon","name":"Неон","cost":40,"color":"#39ffb0","color2":"#0a2a2a"},
-    {"id":"gold","name":"Золото","cost":80,"color":"#ffcc44","color2":"#6a4a00"},
-    {"id":"ice","name":"Лёд","cost":80,"color":"#8fd8ff","color2":"#1a3a5a"},
-    {"id":"shadow","name":"Тень","cost":120,"color":"#4a3a6a","color2":"#c060ff"}
   ],
 "upgrades": { "weaponCostPerLevel": 4, "abilityCostBase": 3, "abilityCostPerLevel": 5, "cardsPerLevel": 3, "costGrowth": 1.5  },
 "economy": { "coinsPerDiamond": 1000 },
